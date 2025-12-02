@@ -17,7 +17,7 @@
             width: fit-content;
             padding: 8px 15px;
             color: #fff;
-            background: #666;
+            background: #007bff;
             border-radius: 5px;
             text-decoration: none;
         }
@@ -80,7 +80,7 @@
         <a href="{{ route('kasir.order.download', $order['id'])}}" class="btn-print">Cetak (.pdf)</a>
         <center id="top">
             <div class="info">
-                <h2>Apotek Jaya Abadi</h2>
+                <h2 style="color: #007bff;">Apotek Jaya Abadi</h2>
             </div>
         </center>
         <div id="mid">

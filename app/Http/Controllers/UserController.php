@@ -14,7 +14,7 @@ class UserController extends Controller
      */
     public function index()
     {
-        $users = User::all();
+        $users = User::paginate(10); // Menampilkan 10 data per halaman
         return view('user.index', compact('users'));
     }
 
@@ -82,7 +82,7 @@ class UserController extends Controller
         $userData = [
             'name' => $request->name,
             'email' => $request->email,
-            'role' => $request->role,  
+            'role' => $request->role,
         ];
 
         if($request->filled('password')){
@@ -100,7 +100,7 @@ class UserController extends Controller
     public function destroy($id)
     {
         User::where('id', $id)->delete();
-        return redirect()->back()->with('deleted', 'Berhasil menghapus data!');
+        return redirect()->route('user.home')->with('deleted', 'Berhasil menghapus data!');
     }
 
     public function loginAuth(Request $request)
@@ -119,10 +119,34 @@ class UserController extends Controller
         }
     }
 
-    public function logout() 
+    public function logout()
     {
         Auth::logout();
         return redirect()->route('login')->with('logout', 'Anda telah logout!');
+    }
+
+    public function register()
+    {
+        return view('register');
+    }
+
+    public function registerAuth(Request $request)
+    {
+        $request->validate([
+            'name' => 'required|min:3',
+            'email' => 'required|email:dns|unique:users,email',
+            'password' => 'required|min:6',
+            'password_confirmation' => 'required|same:password',
+        ]);
+
+        User::create([
+            'name' => $request->name,
+            'email' => $request->email,
+            'password' => bcrypt($request->password),
+            'role' => 'cashier', // Default role for self-registration
+        ]);
+
+        return redirect()->route('login')->with('success', 'Registrasi berhasil! Silakan login.');
     }
 
 }

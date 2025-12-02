@@ -3,105 +3,97 @@
 @section('content')
 
     @if(Session::get('success'))
-        <div class="alert alert-success"> {{ Session::get('success') }} </div>
+        <div class="alert alert-success rounded-3 mt-3"> {{ Session::get('success') }} </div>
     @endif
 
     @if(Session::get('deleted'))
-        <div class="alert alert-warning"> {{ Session::get('deleted') }} </div>
+        <div class="alert alert-warning rounded-3 mt-3"> {{ Session::get('deleted') }} </div>
     @endif
-    <div class="justify-content-end d-flex">
-        <a href="{{ route('user.create') }}" class="btn btn-secondary">Tambah Pengguna</a>
-    </div>{{-- <button type="submit" href="#" class="btn btn-secondary">Tambah Pengguna</button> --}}
-    <br>
-    <table class="table table-striped table-bordered table-hover">
-        <thead>
-            <tr>
-                <th>No</th>
-                <th>Nama</th>
-                <th>Email</th>
-                <th>Role</th>
-                <th class="text-center">Aksi</th>
-            </tr>
-        </thead>
-        <tbody>
-            @php $no = 1; @endphp
-            @foreach ($users as $item)
-                <tr>
-                    <td>{{ $no++ }}</td>
-                    <td>{{ ucwords($item['name']) }}</td>
-                    <td>{{ $item['email'] }}</td>
-                    <td>{{ ucwords($item['role']) }}</td>
-                    <td class="d-flex justify-content-center">
-                        <a href="{{ route('user.edit', $item['id']) }}" class="btn btn-primary me-3">Edit</a>
-                        <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal-{{ $item['id']}}">Hapus</button>
-                    </td>
-                </tr>  
-                
-        <div class="modal fade" id="confirmDeleteModal-{{ $item['id']}}" tabindex="-1" aria-labelledby="confirmDeleteModalLabel" aria-hidden="true">
-            <div class="modal-dialog">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h1 class="modal-title fs-5" id="confirmDeleteModalLabel">Konfirmasi hapus</h1>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                    </div>
-                    <div class="modal-body">
-                        Yakin ingin menghapus data ini?
-                        <br>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                        <form action="{{ route('user.delete', $item['id']) }}" method="POST">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" class="btn btn-danger">Hapus</button>
-                        </form>
-                    </div>
+    
+    <div class="card rounded-4 shadow-sm mb-4">
+        <div class="card-header bg-primary text-white rounded-0 rounded-top-4">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h4 class="card-title mb-0"><ion-icon name="people-outline" class="me-2"></ion-icon> Daftar Pengguna</h4>
+                    <p class="card-text mb-0 mt-1">Kelola pengguna sistem apotek</p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <a href="{{ route('user.create') }}" class="btn btn-light rounded-3">
+                        <ion-icon name="add-circle-outline" class="me-1"></ion-icon> Tambah Pengguna
+                    </a>
                 </div>
             </div>
         </div>
-        @endforeach
-    </tbody>
-</table>
-        @endsection
-        {{-- @push('script')
-    <script type="text/javascript">
-        var deleteItemId;
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover rounded-3">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="rounded-start-3">No</th>
+                            <th>Nama</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th class="text-center rounded-end-3">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @php $no = 1; @endphp
+                        @foreach ($users as $item)
+                            <tr class="align-middle">
+                                <td class="rounded-start-3">{{ $no++ }}</td>
+                                <td>{{ ucwords($item['name']) }}</td>
+                                <td>{{ $item['email'] }}</td>
+                                <td>
+                                    <span class="badge 
+                                        @if($item['role'] == 'admin') bg-primary 
+                                        @else bg-secondary 
+                                        @endif
+                                    rounded-3" style="font-size: 0.85em;">
+                                        {{ ucwords($item['role']) }}
+                                    </span>
+                                </td>
+                                <td class="text-center rounded-end-3">
+                                    <a href="{{ route('user.edit', $item['id']) }}" class="btn btn-outline-primary btn-sm rounded-3 me-1" title="Edit">
+                                        <ion-icon name="create-outline"></ion-icon>
+                                    </a>
+                                    <button type="button" class="btn btn-outline-danger btn-sm rounded-3" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal-{{ $item['id']}}" title="Hapus">
+                                        <ion-icon name="trash-outline"></ion-icon>
+                                    </button>
+                                </td>
+                            </tr>
 
-        function confirmDelete(id) {
-            deleteItemId = id;
-            $('#confirmDeleteModal').modal('show');
-        }
-
-        function deleteItem() {
-            if (deleteItemId) {
-                var url = "{{ route('user.delete', ":id") }}";
-                url = url.replace(':id', deleteItemId);
-                
-                $.ajax({
-                    type: 'DELETE',
-                    url: url,
-                    data: {
-                        _token: $('meta[name="csrf-token"]').attr('content')
-                    },
-                    success: function(data) {
-                        $('#confirmDeleteModal').modal('hide');
-                        sessionStorage.reloadAfterPageLoad = true;
-                        window.location.reload();
-                    },
-                    error: function(data) {
-                        $('#msg').attr("class", "alert alert-danger");
-                        $('#msg').text(data.responseJSON.message);
-                    }
-                });
-            }
-        }
-
-        $(function () {
-            if (sessionStorage.reloadAfterPageLoad) {
-                $('#msg-success').attr("class", "alert alert-success");
-                $('#msg-success').text("Berhasil menghapus data stock!");
-                sessionStorage.clear();
-            }
-        });
-    </script>
-@endpush  --}}
+                            <div class="modal fade" id="confirmDeleteModal-{{ $item['id']}}" tabindex="-1" aria-labelledby="confirmDeleteModalLabel" aria-hidden="true">
+                                <div class="modal-dialog">
+                                    <div class="modal-content rounded-4">
+                                        <div class="modal-header bg-danger text-white rounded-0 rounded-top-4">
+                                            <h5 class="modal-title" id="confirmDeleteModalLabel">Konfirmasi Hapus</h5>
+                                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <p class="mb-0">Yakin ingin menghapus pengguna <strong>{{ $item['name'] }}</strong>?</p>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-outline-secondary rounded-3" data-bs-dismiss="modal">Batal</button>
+                                            <form action="{{ route('user.delete', $item['id']) }}" method="POST" class="d-inline">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="btn btn-danger rounded-3">Hapus</button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Pagination -->
+            @if($users->hasPages())
+                <div class="d-flex justify-content-center mt-4">
+                    {{ $users->links() }}
+                </div>
+            @endif
+        </div>
+    </div>
+@endsection

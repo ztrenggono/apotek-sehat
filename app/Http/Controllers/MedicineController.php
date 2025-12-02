@@ -12,7 +12,7 @@ class MedicineController extends Controller
      */
     public function index()
     {
-        $medicines = Medicine::all();
+        $medicines = Medicine::paginate(10); // Menampilkan 10 data per halaman
         return view('medicine.index', compact('medicines'));
     }
 
@@ -43,7 +43,7 @@ class MedicineController extends Controller
             'stock' => $request->stock,
         ]);
 
-        return redirect()->back()->with('success', 'Berhasil menambahkan data obat!');
+        return redirect()->route('medicine.home')->with('success', 'Berhasil menambahkan data obat!');
     }
 
     /**
@@ -72,12 +72,14 @@ class MedicineController extends Controller
             'name' => 'required|min:3',
             'type' => 'required',
             'price' => 'required|numeric',
+            'stock' => 'required|numeric',
         ]);
 
         Medicine::where('id', $id)->update([
             'name' => $request->name,
             'type' => $request->type,
             'price' => $request->price,
+            'stock' => $request->stock,
         ]);
 
         return redirect()->route('medicine.home')->with('success', 'Berhasil mengubah data!');
@@ -89,12 +91,12 @@ class MedicineController extends Controller
     public function destroy($id)
     {
         Medicine::where('id', $id)->delete();
-        return redirect()->back()->with('deleted', 'Berhasil menghapus data');
+        return redirect()->route('medicine.home')->with('deleted', 'Berhasil menghapus data');
     }
 
     public function stock()
     {
-        $medicines = Medicine::orderBy('stock', 'ASC')->get();
+        $medicines = Medicine::orderBy('stock', 'ASC')->paginate(10);
         return view('medicine.stock', compact('medicines'));
     }
 

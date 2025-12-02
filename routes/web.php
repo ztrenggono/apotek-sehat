@@ -17,22 +17,19 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-// Route::get('/home', function () {
-//     return view('home.page');
-// });
-
-
+use App\Http\Controllers\HomeController;
 
 Route::middleware('IsGuest')->group(function() {
-    // Route::get('/', function() {
-    //     return view('home');
-    // })->name('home.page');
-    Route::get('/', function () {
+    Route::get('/', [HomeController::class, 'index'])->name('landing');
+    Route::get('/landing2', [HomeController::class, 'landing2'])->name('landing2');
+    Route::get('/login', function () {
         return view('login');
     })->name('login');
+    Route::get('/register', [UserController::class, 'register'])->name('register');
 });
-Route::post('/login', [UserController::class, 'loginAuth'])->name('login.auth');
 
+Route::post('/login', [UserController::class, 'loginAuth'])->name('login.auth');
+Route::post('/register', [UserController::class, 'registerAuth'])->name('register.auth');
 
 Route::get('/error-permission', function () {
     return view('errors.permission');
@@ -46,10 +43,6 @@ Route::middleware('IsLogin')->group(function(){
 });
 
 Route::middleware(['IsLogin', 'IsAdmin'])->group(function(){
-    // Route::get('/home', function(){
-    //     return view('home');
-    // })->name('home.page');
-
     Route::prefix('/medicine')->name('medicine.')->group(function(){
         Route::get('/create', [MedicineController::class, 'create'])->name('create');
         Route::post('/store', [MedicineController::class, 'store'])->name('store');
@@ -76,6 +69,7 @@ Route::middleware(['IsLogin', 'IsAdmin'])->group(function(){
         Route::get('/export-excel', [OrderController::class, 'exportExcel'])->name('export-excel');
         Route::get('/search', [OrderController::class, 'search'])->name('search');
         Route::get('/download/{id}', [OrderController::class, 'downloadPDF'])->name('download');
+        Route::get('/details/{id}', [OrderController::class, 'getOrderDetails'])->name('details');
     });
     
 });
@@ -83,11 +77,13 @@ Route::middleware(['IsLogin', 'IsAdmin'])->group(function(){
 Route::middleware(['IsLogin', 'IsKasir'])->group(function(){
     Route::prefix('/kasir')->name('kasir.')->group(function() {
        Route::prefix('/order')->name('order.')->group(function() {
-        Route::get('/', [OrderController::class, 'index'])->name('index');
-        Route::get('/create', [OrderController::class, 'create'])->name('create');  
-        Route::post('/store', [OrderController::class, 'store'])->name('store');
-        Route::get('/print/{id}', [OrderController::class, 'show'])->name('print');
-        Route::get('/download/{id}', [OrderController::class, 'downloadPDF'])->name('download');
-       });
-    });
+         Route::get('/', [OrderController::class, 'index'])->name('index');
+         Route::get('/create', [OrderController::class, 'create'])->name('create');
+         Route::post('/store', [OrderController::class, 'store'])->name('store');
+         Route::get('/print/{id}', [OrderController::class, 'print'])->name('print');
+         Route::get('/download/{id}', [OrderController::class, 'downloadPDF'])->name('download');
+         Route::get('/medicine/{id}', [OrderController::class, 'getMedicine'])->name('getMedicine');
+         Route::post('/check-stock', [OrderController::class, 'checkStock'])->name('checkStock');
+        });
+     });
 });

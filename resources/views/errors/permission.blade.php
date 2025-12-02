@@ -1,4 +1,4 @@
-<!doctype html>
+an<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8">
@@ -13,8 +13,8 @@
         <div class="d-block m-auto">
             @if (Auth::user()->role == 'admin')
                 <a href="{{ route('home.page') }}" class="btn btn-info mt-3">Kembali</a>
-            @else 
-                <a href="{{ route('kasir.home') }}" class="btn btn-info mt-3">Kembali</a>
+            @else
+                <a href="{{ route('home.page') }}" class="btn btn-info mt-3">Kembali</a>
             @endif
         </div>
     </div>
